@@ -1,0 +1,93 @@
+@model DealsPageViewModel
+
+@{
+    ViewData["Title"] = "Ofertas de jogos";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Ofertas de jogos</h1>
+    <p>Confira as melhores ofertas disponíveis.</p>
+</div>
+
+<form id="deals-search-form" asp-action="Index" method="get" class="row g-2 justify-content-center mb-4">
+    <div class="col-12 col-md-8 col-lg-6">
+        <label for="searchTerm" class="visually-hidden">Pesquisar jogos</label>
+        <input id="searchTerm" name="searchTerm" value="@Model.SearchTerm"
+               class="form-control" type="search" placeholder="Pesquisar por nome do jogo" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Pesquisar</button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.SearchTerm))
+    {
+        <div class="col-auto">
+            <a asp-action="Index" class="btn btn-outline-secondary">Limpar</a>
+        </div>
+    }
+</form>
+
+@if (Model.Deals.Count == 0)
+{
+    <p id="deals-empty-state" class="text-center">Nenhuma oferta encontrada.</p>
+    <section id="deals-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 d-none" aria-live="polite"></section>
+}
+else
+{
+    <section id="deals-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" aria-live="polite">
+        @foreach (var game in Model.Deals)
+        {
+            <div class="col">
+                <article class="card h-100 text-center shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(game.Thumb))
+                    {
+                        <img src="@game.Thumb"
+                             alt="Capa de @(game.Title ?? game.InternalName ?? "jogo")"
+                             class="card-img-top"
+                             loading="lazy" 
+                             style="height: 200px; object-fit: cover;"/>
+                    }
+                    <div class="card-body">
+                        <h2 class="card-title h5">@(game.Title ?? game.InternalName ?? "Sem título")</h2>
+                        <div class="align-items-center justify-content-end gap-2 mt-3">
+                            <span class="text-body-secondary">De </span>
+                            <span class="text-body-secondary text-decoration-line-through">@game.NormalPrice</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-center gap-2 mt-1">
+                            <span class="fs-4 fw-bold text-success">@game.SalePrice</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </section>
+}
+
+<p id="deals-loading-message" class="text-center mt-4 d-none" role="status">
+    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+    Carregando ofertas...
+</p>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4" aria-label="Paginação de ofertas">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.PageNumber <= 0 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-pageNumber="@(Model.PageNumber - 1)"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   aria-label="Página anterior">Anterior</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Página @(Model.PageNumber + 1) de @Model.TotalPages</span>
+            </li>
+            <li class="page-item @(Model.PageNumber >= Model.TotalPages - 1 ? "disabled" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-pageNumber="@(Model.PageNumber + 1)"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   aria-label="Próxima página">Próxima</a>
+            </li>
+        </ul>
+    </nav>
+}

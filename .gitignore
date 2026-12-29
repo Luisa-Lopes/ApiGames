@@ -1,0 +1,27 @@
+# Build e artefatos do .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+[Aa]rtifacts/
+
+# Visual Studio e ferramentas .NET
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Logs e arquivos temporários
+*.log
+*.tmp
+*.swp
+
+# Configurações locais e segredos
+appsettings.*.local.json
+secrets.json
+
+# IDEs
+.vscode/
+.idea/
